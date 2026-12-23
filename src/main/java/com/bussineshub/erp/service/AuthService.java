@@ -83,7 +83,7 @@ public class AuthService implements UserDetailsService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setFullName(request.getFullName());
         user.setPhone(request.getPhone());
-        user.setRole(request.getRole());
+        user.setRole(User.Role.USER);
         user.setActive(true);
 
         user = userRepository.save(user);

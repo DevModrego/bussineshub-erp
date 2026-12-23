@@ -1,38 +1,20 @@
 # BusinessHub ERP
 
-API REST para gestionar productos, clientes, inventario y facturación desde una misma aplicación. El proyecto está desarrollado en Java con Spring Boot y utiliza PostgreSQL para almacenar los datos.
+[Probar el panel](https://devmodrego-erp.gauzycliff32.chatgpt.site) · [Vista móvil](390.jpg)
 
-## Funcionalidades
+La forma más rápida de probarlo es vender dos filtros de aceite. En **Facturas**, pulsa **Añadir**, elige un cliente y selecciona dos unidades del primer producto. La factura queda pendiente por 29,04 € con IVA. Al volver a **Productos** verás que quedan 19 filtros de los 21 iniciales.
 
-- Gestión de productos y control de stock.
-- Registro y consulta de clientes.
-- Creación de facturas y cálculo de importes.
-- Autenticación mediante JWT y acceso por roles.
-- Documentación de la API con Swagger.
+![Panel de inventario](1280.jpg)
 
-## Tecnologías
+La demo usa datos ficticios en memoria. Puedes añadir productos y clientes, buscar registros y marcar facturas como pagadas. Al recargar, vuelves al inventario inicial.
 
-Java 17 · Spring Boot 3.2 · Spring Security · Spring Data JPA · PostgreSQL · Maven · OpenAPI
+## Ejecutar la versión con PostgreSQL
 
-## Instalación local
-
-Necesitas Java 17, Maven y PostgreSQL.
+El servidor usa Java 17, Spring Boot 3.2 y Maven. Crea una base de datos local llamada `businesshub_db` y configura un usuario con permisos sobre ella. En Bash, con OpenSSL instalado, ejecuta lo siguiente.
 
 ```bash
 git clone https://github.com/DevModrego/bussineshub-erp.git
 cd bussineshub-erp
-```
-
-Crea una base de datos en PostgreSQL:
-
-```sql
-CREATE DATABASE businesshub_db;
-```
-
-Configura las credenciales de tu entorno antes de iniciar la aplicación. Por ejemplo, en Bash:
-
-```bash
-export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/businesshub_db
 export SPRING_DATASOURCE_USERNAME=postgres
 read -rs -p "Contraseña de PostgreSQL: " SPRING_DATASOURCE_PASSWORD
 export SPRING_DATASOURCE_PASSWORD
@@ -41,35 +23,14 @@ export JWT_SECRET="$(openssl rand -hex 32)"
 mvn spring-boot:run
 ```
 
-La documentación interactiva está configurada en [localhost:8080/api/swagger-ui.html](http://localhost:8080/api/swagger-ui.html).
+El [panel local](http://localhost:8080/api/) pide usuario y contraseña. Desde [Swagger](http://localhost:8080/api/swagger-ui.html) puedes crear una cuenta con `POST /auth/register`. Las cuentas nuevas tienen rol `USER` y acceso de lectura. Para probar las altas usa una cuenta con rol `MANAGER` o `ADMIN` asignado por quien administra la base de datos.
 
-Para compilar el proyecto:
+La clave del ejemplo cambia en cada arranque de esa secuencia e invalida las sesiones anteriores. Usa una base de pruebas. Hibernate actualiza el esquema al arrancar.
 
-```bash
-mvn clean package
-```
+## Código y pruebas
 
-## Organización del código
+- [Panel conectado a la API](src/main/resources/static) y [demo independiente](docs). El panel conectado conserva el token en memoria mientras la página está abierta.
+- [Servicios](src/main/java/com/bussineshub/erp/service). Aquí se gestionan las existencias, las facturas y el acceso de usuarios.
+- [Pruebas de inventario y facturación](src/test/java/com/bussineshub/erp/InventoryTest.java). Ejecuta `mvn test` desde la raíz.
 
-```text
-src/main/java/com/bussineshub/erp/
-├── config/       Configuración de la aplicación
-├── controller/   Endpoints REST
-├── dto/          Objetos de transferencia de datos
-├── model/        Entidades
-├── repository/   Acceso a datos
-├── security/     Autenticación
-└── service/      Lógica de negocio
-```
-
-La separación por capas permite mantener la lógica de negocio independiente de los controladores y del acceso a la base de datos.
-
-## Estado del proyecto
-
-El repositorio contiene el backend. La interfaz web, las pruebas automatizadas y el despliegue público quedan pendientes. Antes de desplegarlo, es necesario revisar los permisos, retirar las credenciales de la configuración versionada y rotar las claves existentes.
-
-## Autora
-
-[María Modrego](https://github.com/DevModrego)
-
-Licencia [MIT](LICENSE).
+[María Modrego](https://github.com/DevModrego) · [Licencia MIT](LICENSE)

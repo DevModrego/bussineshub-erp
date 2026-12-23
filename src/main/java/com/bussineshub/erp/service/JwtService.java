@@ -35,7 +35,6 @@ public class JwtService {
      */
     public String extractUsername(String token) {
         String username = extractClaim(token, Claims::getSubject);
-        log.info("Username extraído del token: '{}'", username);
         return username;
     }
 
@@ -54,7 +53,6 @@ public class JwtService {
             final Claims claims = extractAllClaims(token);
             return claimsResolver.apply(claims);
         } catch (Exception e) {
-            log.error("Error extrayendo claim del token: {}", e.getMessage());
             throw e;
         }
     }
@@ -64,16 +62,13 @@ public class JwtService {
      */
     private Claims extractAllClaims(String token) {
         try {
-            log.debug("Parseando token JWT...");
             Claims claims = Jwts.parser()
                     .verifyWith(getSigningKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            log.debug("Token parseado exitosamente. Subject: {}", claims.getSubject());
             return claims;
         } catch (Exception e) {
-            log.error("Error parseando token JWT: {}", e.getMessage(), e);
             throw e;
         }
     }

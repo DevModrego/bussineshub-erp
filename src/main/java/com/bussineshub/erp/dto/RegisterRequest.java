@@ -1,6 +1,5 @@
 package com.bussineshub.erp.dto;
 
-import com.bussineshub.erp.model.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -30,5 +29,4 @@ public class RegisterRequest {
 
     private String fullName;
     private String phone;
-    private User.Role role = User.Role.USER;
 }

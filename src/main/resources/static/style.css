@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;color:#242344;background:#f6f6fb;font:15px system-ui}
+header,.line,nav{display:flex;align-items:center;gap:14px}header{background:#211c45;color:white;padding:19px max(5%,(100% - 1080px)/2);flex-wrap:wrap}
+strong{font-size:21px;margin-right:auto;letter-spacing:-.7px}b{background:#a996ff;padding:1px 7px;border-radius:8px;color:#22164c}
+main{width:min(90%,1080px);margin:auto}nav{margin:26px 0;gap:5px}
+button,input,select{border:1px solid #dedde9;border-radius:9px;padding:11px 15px;background:white;font:inherit;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover{box-shadow:0 0 0 2px #ad9df6}nav button{background:none;border-color:transparent}
+.active,#add,form button:first-of-type{background:#6346ce;color:white}header button{background:#39335d;border:none;font-size:13px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+article,.scroll{background:white;border:1px solid #e6e5f0;border-radius:16px;overflow:auto}
+article{padding:24px;color:#645f78}article:first-child{background:#352965;color:white}
+article span{display:block;font-size:clamp(20px,3vw,34px);font-weight:650;letter-spacing:-1px;margin-top:8px}
+h1{margin:32px auto 22px 0;letter-spacing:-1px}input,select{width:100%}input[type=search]{max-width:340px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:17px;border-bottom:1px solid #efeff5}th{font-size:13px;color:#6b6782;background:#fcfcff}td:first-child{font-weight:600}td button{font-size:13px;padding:6px 10px}
+em{display:inline-block;background:#def6ec;color:#12654b;border-radius:24px;font:13px system-ui;padding:5px 11px}.warn{background:#fff0d6;color:#89460b}
+dialog{border:none;border-radius:18px;color:inherit;width:min(92%,420px);padding:26px}dialog::backdrop{background:#15103988}label{display:block;margin:12px 0}label input,label select{display:block;margin-top:5px}p{color:#655f80}[role=alert]{color:#a12746}
+@media(max-width:650px){section{grid-template-columns:1fr 1fr;gap:8px}article:first-child{grid-column:span 2}article{padding:14px;font-size:13px}nav button{padding:9px;font-size:14px}header small{order:3;width:100%}h1{font-size:24px}td,th{padding:12px}}
