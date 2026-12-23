@@ -94,83 +94,19 @@
 
 ## Instalación
 
-### 1. Clonar el repositorio
+Con Java 17, Maven y PostgreSQL, crea la base businesshub_db y configura el entorno fuera del repositorio. Usa credenciales nuevas. Si utilizaste las de versiones anteriores, rótalas antes de arrancar.
 
-```bash
-git clone https://github.com/DevModrego/businesshub-erp.git
-cd businesshub-erp
-```
+* DB_PASSWORD es la contraseña de PostgreSQL. El usuario predeterminado es postgres. Para cambiarlo usa SPRING_DATASOURCE_USERNAME y para otra conexión SPRING_DATASOURCE_URL.
+* JWT_SECRET debe ser aleatorio. Puedes generarlo con `openssl rand -hex 32`.
+* Solo en el primer arranque con la tabla de usuarios vacía, define ERP_INITIAL_PASSWORD con una contraseña única de al menos 12 caracteres. Se crea la cuenta admin. Retira esa variable después del arranque.
 
-### 2. Configurar la base de datos
-
-#### Opción A: PostgreSQL (Producción)
-
-```sql
--- Crear la base de datos
-CREATE DATABASE businesshub_db;
-```
-
-Edita `src/main/resources/application.properties`:
-
-```properties
-# PostgreSQL
-spring.datasource.url=jdbc:postgresql://localhost:5432/businesshub_db
-spring.datasource.username=admin
-spring.datasource.password=admin123
-```
-
-#### Opción B: H2 (Desarrollo)
-
-La aplicación viene configurada con H2 por defecto. No requiere configuración adicional.
-
-### 3. Compilar el proyecto
-
-```bash
-mvn clean install
-```
-
-### 4. Ejecutar la aplicación
-
-```bash
-mvn spring-boot:run
-```
-
-O ejecutar el JAR generado:
-
-```bash
-java -jar target/erp-backend-1.0.0.jar
-```
-
-La aplicación estará disponible en: `http://localhost:8080/api`
+Ejecuta `mvn verify` y luego `mvn spring-boot:run`. Abre [el panel](http://localhost:8080/api/) e inicia sesión. El token se mantiene en memoria hasta recargar o salir. Solo ADMIN puede registrar cuentas mediante la API. ADMIN y MANAGER pueden crear facturas.
 
 ## Configuración
 
-### Variables de Entorno
+La interfaz está en src/main/resources/static. Usa la API del mismo servidor. Para una simulación aislada, copia esa carpeta aparte y cambia data-demo a true en el HTML. Sirve la copia con un servidor estático. La demo conserva los datos en el navegador. Usa únicamente datos ficticios.
 
-Puedes configurar las siguientes variables:
-
-```properties
-# Puerto del servidor
-server.port=8080
-
-# Base de datos
-spring.datasource.url=jdbc:postgresql://localhost:5432/businesshub_db
-spring.datasource.username=postgres
-spring.datasource.password=tu_password
-
-# JWT
-jwt.secret=tu_clave_secreta_muy_segura_de_256_bits
-jwt.expiration=86400000
-
-# Logging
-logging.level.com.bussineshub.erp=DEBUG
-```
-
-### Generar clave JWT segura
-
-```bash
-openssl rand -hex 32
-```
+Antes de actualizar una base existente haz una copia de seguridad y revisa la migración de las columnas version de productos y facturas (bigint con valor inicial 0).
 
 ## Uso
 
@@ -182,17 +118,17 @@ Abre tu navegador en:
 http://localhost:8080/api/swagger-ui.html
 ```
 
-### 2. Registrar un usuario
+### 2. Registrar un usuario (requiere token ADMIN)
 
 **POST** `/api/auth/register`
 
 ```json
 {
-  "username": "admin",
+  "username": "operador",
   "email": "admin@businesshub.com",
-  "password": "admin123",
+  "password": "<contraseña segura>",
   "fullName": "Administrador",
-  "role": "ADMIN"
+  "role": "USER"
 }
 ```
 
@@ -202,8 +138,8 @@ http://localhost:8080/api/swagger-ui.html
 
 ```json
 {
-  "username": "admin",
-  "password": "admin123"
+  "username": "operador",
+  "password": "<contraseña segura>"
 }
 ```
 
@@ -213,8 +149,8 @@ Respuesta:
   "token": "eyJhbGciOiJIUzI1NiJ9...",
   "type": "Bearer",
   "id": 1,
-  "username": "admin",
-  "role": "ADMIN"
+  "username": "operador",
+  "role": "USER"
 }
 ```
 
@@ -293,7 +229,7 @@ La factura se creará automáticamente con:
 
 | Método | Endpoint | Descripción | Auth |
 |--------|----------|-------------|------|
-| POST | `/api/auth/register` | Registrar usuario | ❌ |
+| POST | `/api/auth/register` | Registrar usuario | ADMIN |
 | POST | `/api/auth/login` | Iniciar sesión | ❌ |
 | GET | `/api/auth/me` | Usuario actual | ✅ |
 | GET | `/api/auth/test` | Test público | ❌ |

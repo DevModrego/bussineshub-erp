@@ -140,7 +140,7 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
 
-        int newStock = product.getStock() + quantity;
+        int newStock = Math.addExact(product.getStock(), quantity);
         if (newStock < 0) {
             throw new RuntimeException("Stock insuficiente. Stock actual: " + product.getStock());
         }

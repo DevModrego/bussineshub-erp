@@ -26,6 +26,10 @@ import java.util.List;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Invoice {
+    @jakarta.persistence.Version
+    @jakarta.persistence.Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -122,7 +126,7 @@ public class Invoice {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // IVA español: 21% por defecto
-        this.taxAmount = subtotal.multiply(BigDecimal.valueOf(0.21));
+        this.taxAmount = subtotal.multiply(BigDecimal.valueOf(0.21)).setScale(2, java.math.RoundingMode.HALF_UP);
 
         this.total = subtotal.add(taxAmount).subtract(discount);
     }

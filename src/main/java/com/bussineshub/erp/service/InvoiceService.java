@@ -52,6 +52,12 @@ public class InvoiceService {
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado con id: " + request.getCustomerId()));
 
         // Crear la factura
+        if (!Boolean.TRUE.equals(customer.getActive()) ||
+                request.getStatus() == null || request.getStatus() == Invoice.InvoiceStatus.CANCELLED ||
+                request.getDiscount() == null || request.getDiscount().signum() < 0 ||
+                (request.getDueDate() != null && request.getDueDate().isBefore(request.getIssueDate()))) {
+            throw new IllegalArgumentException("Datos de factura no válidos");
+        }
         Invoice invoice = new Invoice();
         invoice.setInvoiceNumber(generateInvoiceNumber());
         invoice.setCustomer(customer);
@@ -71,6 +77,7 @@ public class InvoiceService {
                     .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + itemRequest.getProductId()));
 
             // Verificar stock disponible
+            if (!Boolean.TRUE.equals(product.getActive())) throw new IllegalArgumentException("Producto inactivo");
             if (product.getStock() < itemRequest.getQuantity()) {
                 throw new RuntimeException("Stock insuficiente para el producto: " + product.getName() +
                         ". Disponible: " + product.getStock() + ", Solicitado: " + itemRequest.getQuantity());
@@ -86,6 +93,7 @@ public class InvoiceService {
 
         // Calcular totales
         invoice.calculateTotals();
+        if (invoice.getTotal().signum() < 0) throw new IllegalArgumentException("Descuento excesivo");
 
         invoice = invoiceRepository.save(invoice);
         log.info("Factura creada exitosamente: {}", invoice.getInvoiceNumber());
@@ -171,6 +179,9 @@ public class InvoiceService {
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Factura no encontrada con id: " + id));
 
+        if (status == Invoice.InvoiceStatus.CANCELLED || invoice.getStatus() == Invoice.InvoiceStatus.CANCELLED) {
+            throw new IllegalArgumentException("Para anular usa /cancel. Una anulación es definitiva");
+        }
         invoice.setStatus(status);
         invoice = invoiceRepository.save(invoice);
         log.info("Estado actualizado exitosamente");
@@ -194,9 +205,10 @@ public class InvoiceService {
                 .orElseThrow(() -> new RuntimeException("Factura no encontrada con id: " + id));
 
         // Devolver el stock de los productos
+        if (invoice.getStatus() == Invoice.InvoiceStatus.CANCELLED) return convertToDTO(invoice);
         invoice.getItems().forEach(item -> {
             Product product = item.getProduct();
-            product.setStock(product.getStock() + item.getQuantity());
+            product.setStock(Math.addExact(product.getStock(), item.getQuantity()));
             productRepository.save(product);
         });
 
@@ -224,13 +236,9 @@ public class InvoiceService {
 
         List<String> lastNumbers = invoiceRepository.findLastInvoiceNumberByPattern(pattern);
 
-        int nextNumber = 1;
-        if (!lastNumbers.isEmpty()) {
-            String lastNumber = lastNumbers.get(0);
-            String numberPart = lastNumber.substring(lastNumber.lastIndexOf('-') + 1);
-            nextNumber = Integer.parseInt(numberPart) + 1;
-        }
-
+        int nextNumber = lastNumbers.stream()
+                .mapToInt(number -> Integer.parseInt(number.substring(number.lastIndexOf('-') + 1)))
+                .max().orElse(0) + 1;
         return String.format("FAC-%s-%04d", year, nextNumber);
     }
 
