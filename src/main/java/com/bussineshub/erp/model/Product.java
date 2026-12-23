@@ -26,6 +26,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Product {
+    @jakarta.persistence.Version
+    @jakarta.persistence.Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

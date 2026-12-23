@@ -52,11 +52,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas (sin autenticación)
                         .requestMatchers(
+                                "/", "/index.html", "/app.js", "/style.css",
                                 "/auth/test",
-                                "/auth/register",
                                 "/auth/login",
                                 "/api/auth/test",
-                                "/api/auth/register",
                                 "/api/auth/login",
                                 "/api-docs/**",
                                 "/swagger-ui/**",
@@ -68,6 +67,7 @@ public class SecurityConfig {
                         // Rutas de administrador
                         .requestMatchers("/admin/**", "/api/admin/**").hasAuthority("ADMIN")
                         // Todas las demás rutas requieren autenticación
+                        .requestMatchers("/auth/register").hasAuthority("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
